@@ -1,0 +1,12 @@
+stateDiagram-v2
+  [*] --> Binh_thuong
+  Binh_thuong --> Dang_vuot: mẫu vượt ngưỡng
+  Dang_vuot --> Binh_thuong: mẫu trở lại bình thường
+  Dang_vuot --> Warning: vượt liên tục T_on = 10 s
+  Warning --> Critical: giá trị đạt ngưỡng nguy kịch
+  Warning --> Dang_xoa: dưới ngưỡng xóa
+  Critical --> Dang_xoa: dưới ngưỡng xóa
+  Dang_xoa --> Warning: lại vượt ngưỡng
+  Dang_xoa --> Binh_thuong: liên tục T_off = 30 s, Resolve
+  Warning --> Critical: 10 phút chưa ack (periodic)
+  Critical --> Critical: 2 phút chưa ack, đặt escalated_at

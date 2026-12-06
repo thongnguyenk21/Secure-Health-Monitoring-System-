@@ -1,0 +1,22 @@
+sequenceDiagram
+  participant G as Gateway (edge-sync)
+  participant I as Ingest (tonic)
+  participant D as TimescaleDB
+  participant E as AlertEngine
+  participant W as WebSocket /live
+  G->>I: UploadBatch(vitals, windows)
+  I->>I: kiểm tra kích thước, schema_version
+  I->>D: SELECT status FROM devices
+  loop từng bản ghi
+    I->>I: chuyển đổi và kiểm tra miền giá trị
+    alt dấu thời gian lệch quá xa
+      I->>D: INSERT INTO quarantine
+    else hợp lệ
+      I->>D: INSERT ... ON CONFLICT DO NOTHING
+    end
+  end
+  I->>D: UPDATE devices SET last_seen, status
+  I->>E: on_vitals(chỉ các hàng mới chèn)
+  E->>D: INSERT/UPDATE alerts
+  E-->>W: LiveEvent (broadcast)
+  I-->>G: accepted[], rejected[]

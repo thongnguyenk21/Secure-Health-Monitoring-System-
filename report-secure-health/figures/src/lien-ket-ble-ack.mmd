@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant W as Wearable (ring buffer)
+  participant G as Gateway (Pi hoặc điện thoại)
+  participant C as Cloud
+  W->>G: Handshake (boot_id, mốc thời gian)
+  loop mỗi giây
+    W->>W: Ghi bản ghi 16 byte vào ring buffer
+    W->>G: Notify bản ghi (seq, CRC-8)
+    G->>G: Kiểm CRC, khử trùng lặp, ghi hàng đợi bền
+    G->>W: LinkAck(seq)
+    W->>W: Xóa các bản ghi đến seq
+  end
+  G->>C: UploadBatch (RecordKey)
+  C->>C: INSERT ... ON CONFLICT DO NOTHING
+  C-->>G: Kết quả từng bản ghi

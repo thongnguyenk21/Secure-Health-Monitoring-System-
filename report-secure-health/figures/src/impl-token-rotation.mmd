@@ -1,0 +1,7 @@
+flowchart TD
+  A["POST /auth/login"] --> B["tạo family_id mới\nphát access JWT 15 phút\nphát refresh token ngẫu nhiên 256 bit"]
+  B --> C["POST /auth/refresh\nmang refresh token"]
+  C --> D{"băm SHA-256\ntra bảng refresh_tokens\nSELECT ... FOR UPDATE"}
+  D -- "không có, hết hạn hoặc đã thu hồi" --> E["401, Invalid"]
+  D -- "chưa dùng" --> F["đặt used_at\nphát cặp token mới cùng family"]
+  D -- "đã dùng rồi" --> G["thu hồi cả family\n401, Reused"]

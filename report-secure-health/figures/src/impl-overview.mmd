@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph T0["Tầng T0: IoT"]
+    FW["firmware/crates\niomt-frames, offline-buffer\n(đã có, chạy trên máy dev)"]
+  end
+  subgraph SIM["tools/device-sim"]
+    DEV["device: wearable mô phỏng"]
+    GW["gateway stub\n(thay edge-ingest, edge-sync)"]
+  end
+  subgraph T1["Tầng T1: Edge (edge-lite, edge-train)"]
+    EL["chưa hiện thực\nchỉ có khung thư mục"]
+  end
+  subgraph T2["Tầng T2: Cloud"]
+    BE["cloud/backend\naxum REST :8080\ntonic gRPC :9443"]
+    DB[("TimescaleDB")]
+    FL["cloud/fl-server\nchưa hiện thực"]
+  end
+  WEB["web-app\nbác sĩ, quản trị"]
+  MOB["mobile-app\nbệnh nhân"]
+  FW -. "dùng lại crate" .-> DEV
+  DEV -- "TCP, khung 16 byte + LinkControl" --> GW
+  GW -- "gRPC UploadBatch" --> BE
+  EL -. "dự kiến" .-> BE
+  BE <--> DB
+  WEB -- "REST + WebSocket /live" --> BE
+  MOB -- "REST, polling 10 s" --> BE
+  FL -. "dự kiến" .-> BE

@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  participant W as Thiết bị đeo
+  participant G as Gateway (edge-ingest, edge-sync)
+  participant B as iomt-backend (gRPC :9443)
+  participant DB as TimescaleDB
+  participant E as Alert engine
+  participant WS as Web app (WebSocket)
+  loop mỗi giây
+    W->>W: đo, tạo bản ghi 16 byte, ghi vào ring buffer
+    W->>G: GATT notify (bản ghi)
+  end
+  G->>G: kiểm CRC-8, bỏ trùng (device_id, boot_id, seq)
+  G->>G: cửa sổ 30 đến 120 s, đặc trưng, suy luận ONNX
+  G->>G: ghi hàng đợi SQLite rồi mới gửi LinkAck
+  G-->>W: LinkAck(through_seq)
+  G->>B: UploadBatch(vitals, windows)
+  B->>B: schema_version, tối đa 400 bản ghi, kiểm thiết bị
+  B->>B: kiểm giá trị và dấu thời gian
+  B->>DB: INSERT ON CONFLICT DO NOTHING (RecordKey)
+  DB-->>B: các hàng thực sự mới
+  B->>E: chỉ mẫu mới (không phát lại bản trùng)
+  E->>DB: mở, nâng hoặc đóng cảnh báo
+  E-->>WS: sự kiện cảnh báo
+  B-->>G: accepted, rejected
+  G->>G: xoá khỏi hàng đợi các bản ghi đã accepted

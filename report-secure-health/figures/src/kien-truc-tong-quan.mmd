@@ -1,0 +1,22 @@
+flowchart LR
+  subgraph T1["Tầng 1: IoT Node (ESP32-C3)"]
+    S["MAX30102 (PPG)\nMPU6050 (IMU)"] --> F["Firmware C/ESP-IDF\nLọc, SNN int8 (TFLM)\nRing buffer 900 bản ghi"]
+  end
+  subgraph T2["Tầng 2: Edge Gateway (Raspberry Pi 4)"]
+    I["edge-ingest\nBLE, cửa sổ 30-120 s,\nONNX int8"] --> Q["edge-sync\nhàng đợi bền (SQLite)"]
+    L["local-trainer\nFlower client"]
+  end
+  subgraph T3["Tầng 3: Cloud (VPS)"]
+    G["gRPC ingest :9443"] --> DB[("PostgreSQL +\nTimescaleDB")]
+    A["Alert engine"] --> DB
+    R["REST API + WebSocket\n(Caddy :443)"] --> DB
+    FL["fl-server\n(Flower, FedAvg)"]
+  end
+  P["Điện thoại bệnh nhân\n(app Android)"]
+  W["Web app\nbác sĩ / quản trị"]
+  F -- "BLE 5 GATT + LESC" --> I
+  F -. "BLE khi ngoài nhà" .-> P
+  Q -- "gRPC, TLS 1.3 mTLS" --> G
+  P -- "REST/HTTPS" --> R
+  W -- "REST/HTTPS + WebSocket" --> R
+  L <-- "Flower gRPC, mTLS" --> FL

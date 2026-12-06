@@ -1,0 +1,26 @@
+flowchart LR
+  P(["Bệnh nhân"])
+  C(["Bác sĩ"])
+  A(["Quản trị viên"])
+  D(["Thiết bị đeo / gateway"])
+  subgraph SYS["Hệ thống IoMT"]
+    UC1["UC1 Xem tình trạng hiện tại và lịch sử"]
+    UC2["UC2 Nhận và xác nhận cảnh báo khẩn"]
+    UC3["UC3 Ghép đôi thiết bị và quản lý đồng ý"]
+    UC4["UC4 Theo dõi danh sách bệnh nhân"]
+    UC5["UC5 Xác nhận cảnh báo và ghi chú lâm sàng"]
+    UC6["UC6 Quản lý thiết bị và người dùng"]
+    UC7["UC7 Phát hành model, chạy vòng FL, OTA"]
+    UC8["UC8 Xem audit log và trạng thái hệ thống"]
+    UC9["UC9 Đo, lưu đệm, gửi số đo"]
+  end
+  P --- UC1
+  P --- UC2
+  P --- UC3
+  C --- UC4
+  C --- UC5
+  C --- UC2
+  A --- UC6
+  A --- UC7
+  A --- UC8
+  D --- UC9
