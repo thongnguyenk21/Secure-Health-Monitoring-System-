@@ -1,0 +1,11 @@
+flowchart TB
+  M[Chỉ tiêu cần đo] --> X{Có dữ liệu đo thật?}
+  X -- Có --> R[Báo cáo số đo và lệnh chạy]
+  X -- Không --> P[Ghi là kế hoạch kiểm thử, chưa đo]
+  P --> P1[Độ trễ đầu cuối dưới 300 ms]
+  P --> P2[API p95 dưới 200 ms với 30 thiết bị giả lập]
+  P --> P3[Suy luận SNN dưới 5 ms trên ESP32-C3]
+  P --> P4[Mất 0 bản ghi khi ngắt kết nối 15 phút]
+  P --> P5[RAM của Pi dưới 400 MB]
+  R --> R1[158 test tự động đạt]
+  R --> R2[clippy và rustfmt sạch]

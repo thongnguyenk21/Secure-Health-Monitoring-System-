@@ -1,0 +1,8 @@
+stateDiagram-v2
+  [*] --> open: giá trị vượt ngưỡng liên tục T_on = 10 s
+  open --> open: nâng lên critical khi qua ngưỡng nghiêm trọng
+  open --> acknowledged: bác sĩ hoặc bệnh nhân xác nhận
+  open --> resolved: giá trị về ngưỡng xoá liên tục T_off = 30 s
+  acknowledged --> resolved: giá trị về ngưỡng xoá
+  open --> open: leo thang sau 2 phút (critical) hoặc 10 phút (warning)
+  resolved --> [*]

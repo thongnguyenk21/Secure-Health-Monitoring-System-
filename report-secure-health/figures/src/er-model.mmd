@@ -1,0 +1,107 @@
+erDiagram
+  USERS ||--o{ REFRESH_TOKENS : "có"
+  USERS ||--o{ DEVICES : "được gán"
+  USERS ||--o{ CONSENTS : "đồng ý"
+  USERS ||--o{ CLINICAL_NOTES : "là bệnh nhân của"
+  USERS ||--o{ CLINICAL_NOTES : "viết"
+  USERS ||--o{ ALERTS : "là bệnh nhân của"
+  DEVICES ||--o{ ALERTS : "phát sinh"
+  DEVICES ||--o{ VITALS : "gửi (device_id)"
+  DEVICES ||--o{ WINDOWS : "gửi (device_id)"
+  DEVICES ||--o{ QUARANTINE : "bị cách ly"
+  USERS ||--o{ AUDIT_LOG : "thực hiện"
+  USERS {
+    uuid id PK
+    text email UK
+    text password_hash
+    text role "patient, clinician, admin"
+    text display_name
+    text subject_code UK
+    bool disabled
+  }
+  REFRESH_TOKENS {
+    uuid id PK
+    uuid user_id FK
+    uuid family_id
+    bytea token_hash UK
+    timestamptz expires_at
+    timestamptz used_at
+    timestamptz revoked_at
+  }
+  DEVICES {
+    text device_id PK "32 hex"
+    text kind "wearable, gateway"
+    text status "pending, active, revoked"
+    uuid assigned_user_id FK
+    text fw_version
+    timestamptz last_seen
+  }
+  VITALS {
+    text device_id "RecordKey"
+    timestamptz window_start "RecordKey, khoá phân vùng"
+    bigint seq "RecordKey"
+    bigint boot_id "RecordKey"
+    timestamptz ts
+    smallint hr_bpm
+    smallint spo2_pct
+    text activity
+    smallint signal_quality
+  }
+  WINDOWS {
+    text device_id "RecordKey"
+    timestamptz window_start "RecordKey"
+    bigint seq "RecordKey"
+    bigint boot_id "RecordKey"
+    timestamptz window_end
+    real hr_mean_bpm
+    real hrv_rmssd_ms
+    int step_count
+    text dominant_activity
+    real anomaly_score
+    bool anomaly_flag
+  }
+  QUARANTINE {
+    bigint id PK
+    text device_id
+    text kind
+    timestamptz ts
+    text reason
+  }
+  ALERTS {
+    uuid id PK
+    text device_id FK
+    uuid patient_id FK
+    text alert_type
+    text severity
+    text status "open, acknowledged, resolved"
+    timestamptz raised_at
+    timestamptz escalated_at
+    uuid acknowledged_by FK
+  }
+  CLINICAL_NOTES {
+    uuid id PK
+    uuid patient_id FK
+    uuid author_id FK
+    text text
+  }
+  CONSENTS {
+    uuid id PK
+    uuid subject_user_id FK
+    text scope "monitoring, research_export, model_training"
+    bool granted
+    text form_version
+  }
+  MODELS {
+    text version PK
+    text sha256
+    text min_fw
+    bool is_target
+  }
+  AUDIT_LOG {
+    bigint id PK
+    uuid actor_id
+    text action
+    text outcome
+    bytea prev_hash
+    bytea hash
+  }

@@ -1,0 +1,32 @@
+flowchart LR
+  subgraph PWR["Khối nguồn"]
+    USB["USB-C 5 V"] --> TP["TP4056 + DW01<br/>sạc và bảo vệ pin"]
+    TP <--> BAT[("Pin LiPo 3,7 V<br/>400 mAh")]
+    TP --> SW["Công tắc nguồn"]
+    BAT --- DIV["Cầu phân áp<br/>100 kΩ / 100 kΩ"]
+  end
+  subgraph MCU["ESP32-C3 Super Mini"]
+    CORE["RISC-V 32 bit, 160 MHz<br/>400 KB SRAM, flash 4 MB"]
+    BLE["BLE 5 (NimBLE)"]
+    I2C["I2C: GPIO5 SDA, GPIO6 SCL"]
+    ADC["ADC: GPIO0"]
+    INT["Ngắt: GPIO7, GPIO10"]
+    LDO["LDO 3,3 V trên board"]
+  end
+  subgraph SEN["Cảm biến"]
+    PPG["MAX30102<br/>PPG: nhịp tim, SpO2<br/>địa chỉ 0x57"]
+    IMU["MPU6050 (GY-521)<br/>IMU 6 trục<br/>địa chỉ 0x68"]
+  end
+  SW --> LDO
+  LDO -->|3,3 V| PPG
+  LDO -->|3,3 V| IMU
+  DIV -->|VBAT/2| ADC
+  I2C <-->|bus I2C chung| PPG
+  I2C <-->|bus I2C chung| IMU
+  PPG -->|INT: FIFO có dữ liệu| INT
+  IMU -->|INT: chuyển động| INT
+  CORE --- I2C
+  CORE --- ADC
+  CORE --- INT
+  CORE --- BLE
+  BLE -.->|GATT notify, LESC| GW["Raspberry Pi 4 hoặc điện thoại Android"]

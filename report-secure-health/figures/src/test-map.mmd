@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph L1[Lớp thiết bị đeo]
+    A[offline-buffer: 14 test]
+    B[iomt-frames: 5 test]
+  end
+  subgraph L2[Công cụ và hợp đồng]
+    C[device-sim: 30 test]
+    D[iomt-protocol: 27 test]
+  end
+  subgraph L4[Lớp Cloud]
+    E[iomt-backend đơn vị: 30 test]
+    F[api_ingest tích hợp: 3 test cần TimescaleDB]
+  end
+  subgraph L5[Lớp ứng dụng]
+    G[web-app Vitest: 16 test]
+    H[mobile-app Jest: 36 test]
+  end
+  A --- B
+  C --> D
+  D --> E
+  E --> F
+  G -. OpenAPI .-> F
+  H -. OpenAPI .-> F

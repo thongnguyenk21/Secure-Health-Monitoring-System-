@@ -1,0 +1,13 @@
+flowchart LR
+  A["MAX30102<br/>PPG đỏ + IR, FIFO"] --> B["Lọc thông dải<br/>0,5 đến 4 Hz"]
+  B --> C["Tìm đỉnh<br/>RR, HR, AC/DC, SpO2"]
+  D["MPU6050<br/>gia tốc 3 trục"] --> E["Đặc trưng gia tốc<br/>|a|, đếm bước"]
+  C --> F["Vector đầu vào mỗi giây<br/>12 đặc trưng gia tốc + HR, SpO2,<br/>nhịp bước, chất lượng"]
+  E --> F
+  F --> G["SNN LIF hai đầu ra<br/>TFLM int8, T = 16"]
+  G --> H["Bản ghi 16 byte + CRC-8"]
+  C --> H
+  E --> H
+  H --> I[("Ring buffer<br/>900 bản ghi")]
+  I --> J["BLE GATT notify<br/>chờ LinkAck"]
+  K[("NVS: calibration<br/>HR nghỉ, ngưỡng, bước chân")] -.-> G

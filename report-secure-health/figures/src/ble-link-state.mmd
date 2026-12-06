@@ -1,0 +1,9 @@
+stateDiagram-v2
+  [*] --> Disconnected
+  Disconnected --> Handshaking: kết nối BLE đã bonding
+  Handshaking --> Streaming: LinkSelect có proto_selected
+  Handshaking --> Backoff: LinkSelect từ chối
+  Backoff --> Disconnected: sau 30 giây
+  Streaming --> Streaming: LinkHello mỗi 10 phút, trả LinkReport
+  Streaming --> Disconnected: mất liên kết hoặc ra khỏi tầm
+  Handshaking --> Disconnected: mất liên kết

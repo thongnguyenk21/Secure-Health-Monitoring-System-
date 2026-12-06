@@ -1,0 +1,32 @@
+flowchart TB
+  subgraph L1["Lớp 1: thiết bị đeo"]
+    W["ESP32-C3 + MAX30102 + MPU6050<br/>firmware C trên ESP-IDF<br/>SNN trên TFLM, ring buffer"]
+  end
+  subgraph L2["Lớp 2: gateway"]
+    PI["Raspberry Pi 4 (nhà)<br/>edge-ingest, edge-sync, model-agent,<br/>local-trainer"]
+    PH["Ứng dụng di động Android (ngoài nhà)<br/>cùng link session, hàng đợi bền"]
+  end
+  subgraph L4["Lớp 4: Cloud (VPS, Docker Compose)"]
+    CD["Caddy :443"]
+    BE["iomt-backend<br/>REST :8080, WebSocket, gRPC :9443<br/>alert engine"]
+    DB[("PostgreSQL + TimescaleDB")]
+    FL["FL server (Flower)<br/>Model Registry"]
+    CA["step-ca"]
+    CD --> BE --> DB
+    BE --- FL
+  end
+  subgraph L5["Lớp 5: ứng dụng"]
+    MA["Mobile app (bệnh nhân)<br/>React Native, Android"]
+    WA["Web app (bác sĩ, quản trị)<br/>React + TypeScript"]
+  end
+  FCM["FCM HTTP v1"]
+  W -->|BLE 5 GATT + LESC<br/>bản ghi 16 byte| PI
+  W -.->|BLE khi ra ngoài| PH
+  PI -->|gRPC, TLS 1.3 mTLS<br/>UploadBatch| BE
+  PH -->|REST/HTTPS, JWT bệnh nhân| CD
+  MA --- PH
+  CD <-->|REST/HTTPS, JWT| WA
+  BE -->|WebSocket /api/v1/live| WA
+  BE -.->|chỉ id và mức độ| FCM -.-> MA
+  PI <-->|Flower gRPC, mTLS| FL
+  FL -->|mô hình ký Ed25519, OTA| PI

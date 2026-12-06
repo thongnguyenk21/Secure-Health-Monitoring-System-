@@ -1,0 +1,31 @@
+flowchart TB
+  subgraph HOME["Nhà bệnh nhân"]
+    WB["Thiết bị đeo<br/>ESP32-C3"]
+    subgraph PI4["Raspberry Pi 4 Model B, 4 GB, Docker Compose"]
+      ING["edge-ingest<br/>40 / 112 MB"]
+      SYN["edge-sync<br/>32 / 64 MB<br/>SQLite WAL"]
+      MOD["model-agent<br/>32 / 64 MB"]
+      TRN["local-trainer<br/>tối đa 1,5 GB, 2 nhân"]
+    end
+    WB -->|BLE| ING
+    ING --> SYN
+    ING --> TRN
+    MOD --> ING
+  end
+  subgraph PHONE["Điện thoại Android của bệnh nhân"]
+    APP["Mobile app + foreground service BLE<br/>hàng đợi cục bộ"]
+  end
+  WB -.->|BLE khi ngoài tầm Pi| APP
+  subgraph VPS["VPS 2 vCPU, 4 GB, Docker Compose"]
+    CAD["Caddy<br/>443 công khai"]
+    BK["iomt-backend<br/>8080 nội bộ, 9443 mTLS"]
+    TS[("TimescaleDB")]
+    STEP["step-ca"]
+    FLS["FL server"]
+    CAD --> BK --> TS
+  end
+  SYN -->|gRPC TLS 1.3 mTLS :9443| BK
+  APP -->|HTTPS 443| CAD
+  CLIN["Trình duyệt bác sĩ / quản trị"] -->|HTTPS + WebSocket 443| CAD
+  BK -.->|FCM HTTP v1| FCMS["Firebase Cloud Messaging"] -.-> APP
+  TRN <-->|Flower gRPC mTLS| FLS
